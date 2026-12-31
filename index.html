@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a10">
+<title>L!N MOVIES</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lincarter208-beep/Reproductor@main/style.css?v=3">
+<style>
+:root{--bg:#080a10;--panel:#111722;--panel2:#192333;--red:#ed2638;--white:#fff;--muted:#9ba7b8;--line:#263244}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:100;height:57px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;background:#090d16f5;border-bottom:1px solid #202a39;backdrop-filter:blur(15px)}
+.logo{font-size:21px;font-weight:1000}.logo span{color:var(--red)}.head-actions{display:flex;gap:8px}.head-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:white;font-size:20px}
+#menu{display:none;position:absolute;right:10px;top:52px;z-index:150;width:220px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 15px 40px #000b}#menu.open{display:block}.menu-item{display:block;width:100%;padding:12px;border:0;border-radius:8px;background:none;color:white;text-align:left;font-size:12px;font-weight:bold}.menu-item:hover{background:var(--panel2)}
+main{max-width:1250px;margin:auto;padding:13px}#searchArea{display:none;margin-bottom:15px}#searchArea.open{display:block}#search{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:white;outline:none}#searchResults{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}.section-head h2{font-size:18px;margin:0}.muted{font-size:11px;color:var(--muted)}
+#heroes{display:flex;gap:11px;overflow-x:auto;scrollbar-width:none}.hero{position:relative;flex:0 0 80%;max-width:430px;height:190px;border-radius:14px;overflow:hidden;background:var(--panel);cursor:pointer}.hero img{width:100%;height:100%;object-fit:cover}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e,transparent 80%)}.hero-info{position:absolute;z-index:2;bottom:13px;left:13px}.hero-info strong{font-size:16px}.hero-info small{display:block;margin-top:5px;color:#ddd}.hero-tag{display:inline-block;background:var(--red);padding:5px 7px;border-radius:5px;font-size:9px;font-weight:bold;margin-bottom:6px}
+.top-list{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}.top-card{position:relative;flex:0 0 135px;height:185px;border-radius:12px;overflow:hidden;background:var(--panel);cursor:pointer}.top-card img{width:100%;height:100%;object-fit:cover}.top-card:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000d)}.top-number{position:absolute;z-index:2;left:7px;bottom:8px;width:38px;height:42px;border-radius:8px;background:var(--red);border:1px solid #ff6473;display:grid;place-items:center;font-size:23px;font-weight:1000}.top-name{position:absolute;z-index:2;left:50px;right:4px;bottom:12px;font-size:10px;font-weight:bold}
+#catalogo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.movie{min-width:0;background:var(--panel);border:1px solid #202b3a;border-radius:11px;overflow:hidden;cursor:pointer}.movie img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#1a2230}.movie-info{padding:7px}.movie-title{font-size:11px;font-weight:bold;line-height:1.3;min-height:28px}.movie-meta{font-size:9px;color:var(--muted);margin-top:5px}
+#progress{height:3px;background:#202a38;margin:12px 0}#bar{height:100%;width:0;background:var(--red);transition:width .2s}#status{font-size:11px;color:var(--muted);margin:8px 0;min-height:16px;text-align:center}#empty{display:none;text-align:center;padding:35px;color:var(--muted)}#sentinel{height:12px}
+#loadMoreWrap{display:flex;justify-content:center;padding:12px 0 28px}
+#loadMoreBtn{min-width:210px;padding:13px 20px;border:1px solid #ff6473;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.3px;box-shadow:0 5px 18px #ed263833}
+#loadMoreBtn:disabled{opacity:.6;cursor:wait}
+#loadMoreBtn[hidden]{display:none}
+#loadMoreProgress{width:min(100%,340px);padding:12px 16px;border:1px solid #293548;border-radius:11px;background:#111722;text-align:center}
+#loadMoreProgress[hidden]{display:none}
+#loadMoreProgressText{font-size:11px;font-weight:900;letter-spacing:.4px;color:#fff;margin-bottom:9px}
+#loadMoreProgressTrack{height:6px;overflow:hidden;border-radius:20px;background:#263244}
+#loadMoreProgressBar{height:100%;width:38%;border-radius:20px;background:var(--red);animation:loadMoreMove 1.15s ease-in-out infinite alternate}
+#loadMoreProgressCount{font-size:10px;color:var(--muted);margin-top:8px}
+@keyframes loadMoreMove{from{transform:translateX(-15%)}to{transform:translateX(180%)}}
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}.detail-wrap{max-width:850px;margin:auto;padding:12px 14px 40px}.detail-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.back{border:1px solid var(--line);background:var(--panel2);color:white;padding:9px 13px;border-radius:9px;font-size:11px;font-weight:bold}
+.detail-hero{position:relative;min-height:0;padding-bottom:12px}.detail-bg{position:absolute;inset:0;width:100%;height:210px;object-fit:cover;opacity:.17;mask-image:linear-gradient(#000,transparent)}.detail-info{position:relative;display:flex;align-items:flex-start;gap:13px;padding-top:10px}#detailPoster{width:105px;flex:0 0 105px;aspect-ratio:2/3;object-fit:cover;border-radius:11px;background:var(--panel);border:1px solid #293548}.detail-copy{min-width:0;flex:1}.tag{display:inline-block;background:var(--red);padding:5px 8px;border-radius:5px;font-size:9px;font-weight:900}#detailTitle{font-size:20px;line-height:1.2;margin:8px 0 5px;font-weight:900}#detailYear{font-size:11px;color:var(--muted)}.detail-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.meta-chip{background:var(--panel2);border:1px solid var(--line);padding:5px 7px;border-radius:6px;color:#c4cbd6;font-size:9px}
+#detailDesc{font-size:12px;color:#c0c8d3;line-height:1.55;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#detailDesc.expanded{display:block;-webkit-line-clamp:unset;overflow:visible}#descriptionToggle{border:0;background:none;color:#ff6575;font-size:11px;font-weight:bold;padding:8px 0 2px}.detail-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 17px}.primary,.secondary,.cast-button{border:0;border-radius:9px;padding:11px 13px;font-size:10px;font-weight:900}.primary{background:var(--red);color:white}.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}.cast-button{background:#1b2938;color:white;border:1px solid #34465d}
+#seriesArea{display:none;margin-top:10px}.series-player-wrap{position:sticky;top:0;z-index:30;background:var(--bg);padding:5px 0 9px}#seriesPlayer{display:none;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}.player-label{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px 9px;background:#141d2b}.player-label strong{font-size:10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-actions{display:flex;gap:5px;flex-shrink:0}.player-small{border:1px solid #39485b;background:#202c3d;color:white;border-radius:7px;padding:7px 8px;font-size:9px;font-weight:bold}#seriesFrame{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}#seriesPlaceholder{aspect-ratio:16/9;background:#05070b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--muted)}.play-icon{width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:white;font-size:20px}.season-heading,.episode-heading{display:flex;align-items:center;justify-content:space-between;margin:15px 0 9px}.season-heading h3,.episode-heading h3{font-size:14px;margin:0}.season-list,.episode-list{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 10px}.season-btn{flex:0 0 auto;padding:10px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:#c5cfdd;font-size:10px;font-weight:bold}.season-btn.active{background:var(--red);border-color:var(--red);color:white}.episode{flex:0 0 108px;min-width:108px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);color:white;text-align:left}.episode.active{border:2px solid var(--red);background:#29151c}.episode-number{height:57px;background:#1b2636;display:grid;place-items:center}.episode-number strong{width:35px;height:36px;display:grid;place-items:center;background:var(--red);border-radius:7px;font-size:19px}.episode-info{padding:8px}.episode-info strong{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.episode-info small{display:block;margin-top:5px;color:var(--muted);font-size:9px}.episode.active .episode-info strong{color:#ff6878}.episode-hint{font-size:10px;color:var(--muted);padding-bottom:8px}
+#moviePlayer{display:none;position:fixed;inset:0;z-index:500;background:#000}#movieFrame{width:100%;height:100%;border:0;background:#000}.movie-player-header{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;z-index:3}.movie-player-back{border:1px solid #ffffff35;border-radius:8px;padding:10px 12px;background:#111722e8;color:white;font-size:10px;font-weight:bold}.loading-text{padding:18px;color:var(--muted);font-size:11px}
+#shareAppModal{display:none;width:min(100%,290px);margin:10px 0 14px auto;position:relative;z-index:20}
+#shareAppModal.open{display:block;animation:sharePanelIn .18s ease-out}
+@keyframes sharePanelIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.share-app-card{width:100%;padding:14px;border:1px solid #344257;border-radius:13px;background:#111722;box-shadow:0 10px 30px #0008;text-align:left}
+.share-app-icon{display:none}
+.share-app-card h2{font-size:13px;margin:0 0 6px}
+.share-app-card p{font-size:11px;line-height:1.45;color:#aeb9c9;margin:0 0 11px}
+.share-app-url{padding:8px;border:1px solid #29384c;border-radius:8px;background:#090d16;color:#cbd5e3;font-size:9px;overflow-wrap:anywhere;margin-bottom:9px}
+#copyAppUrlBtn{width:100%;padding:13px;border:1px solid #ff6473;border-radius:10px;background:var(--red);color:white;font-size:11px;font-weight:900}
+#closeShareApp{margin:5px 0 0 8px;padding:8px 10px;border:0;background:transparent;color:#aeb9c9;font-size:10px;font-weight:bold}
+@media(min-width:650px){main{padding:20px}#catalogo{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}#searchResults{grid-template-columns:repeat(5,minmax(0,1fr))}.hero{height:225px;flex-basis:43%}#detailPoster{width:135px;flex-basis:135px}#detailTitle{font-size:23px}.episode{flex-basis:130px}}
+@media(max-width:390px){main{padding:9px}header{padding:0 10px}.logo{font-size:19px}#catalogo{gap:7px}.detail-wrap{padding:10px 11px 35px}#detailPoster{width:91px;flex-basis:91px}#detailTitle{font-size:18px}#detailDesc{font-size:11px;line-height:1.5}.detail-buttons button{padding:10px 9px;font-size:9px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">L!N <span>MOVIES</span></div>
+ <div class="head-actions"><button class="head-btn" onclick="toggleSearch()">⌕</button><button class="head-btn" onclick="toggleMenu()">☰</button></div>
+ <div id="menu">
+  <button class="menu-item" onclick="setMode('all')">⌂ Inicio · Todo</button><button class="menu-item" onclick="setMode('movie')">▣ Películas</button><button class="menu-item" onclick="setMode('serie')">▤ Series</button><hr style="border-color:#263244">
+  <button class="menu-item" onclick="refreshCatalog()">↻ Actualizar contenido</button><button class="menu-item" onclick="requestContent()">✉ Pedir contenido</button><button class="menu-item" onclick="connectTV()">▣ Conectar TV</button>
+ </div>
+</header>
+<main id="home">
+ <section id="searchArea"><input id="search" placeholder="Buscar películas y series..." autocomplete="off"><div id="searchResults"></div><div id="searchStatus" class="muted"></div></section>
+ <section id="heroes"></section>
+ <section><div class="section-head"><h2><span style="color:var(--red)">TOP</span> 10</h2><span class="muted">Destacados</span></div><div class="top-list" id="topList"></div></section>
+ <div class="section-head"><h2 id="catalogTitle">Todo el contenido</h2><span class="muted" id="count">0 títulos</span></div>
+ <div id="progress"><div id="bar"></div></div><div id="status" aria-live="polite">Preparando catálogo...</div>
+ <section id="catalogo"></section><div id="empty">No se encontró contenido disponible.</div><div id="sentinel"></div><div id="loadMoreWrap"><button id="loadMoreBtn" type="button" onclick="loadMoreManual()">＋ CARGAR MÁS CONTENIDO</button><div id="loadMoreProgress" hidden role="status" aria-live="polite"><div id="loadMoreProgressText">⏳ CARGANDO CONTENIDO...</div><div id="loadMoreProgressTrack"><div id="loadMoreProgressBar"></div></div><div id="loadMoreProgressCount">Preparando nuevos títulos...</div></div></div>
+</main>
+<section class="overlay" id="detail"><div class="detail-wrap">
+ <div class="detail-top"><button class="back" onclick="closeDetail()">← VOLVER</button><div class="logo" style="font-size:15px">L!N <span>MOVIES</span></div></div>
+ <div class="detail-hero"><img id="detailBg" class="detail-bg" alt=""><div class="detail-info"><img id="detailPoster" alt=""><div class="detail-copy"><span class="tag" id="detailTag"></span><h1 id="detailTitle"></h1><div id="detailYear"></div><div class="detail-meta" id="detailMeta"></div><p id="detailDesc"></p><button id="descriptionToggle" onclick="toggleDescription()">Leer descripción completa ↓</button></div></div></div>
+ <div class="detail-buttons"><button class="primary" id="playMovie">▶ REPRODUCIR</button><button class="cast-button" onclick="transmitirWebVideoCaster()">📺 TRANSMITIR A TV</button><button class="secondary" onclick="shareApp()">↗ COMPARTIR</button></div>
+ <section id="shareAppModal" role="region" aria-labelledby="shareAppTitle">
+ <div class="share-app-card">
+  <div class="share-app-icon">↗</div>
+  <h2 id="shareAppTitle">Comparte esta aplicación</h2>
+  <p>¡Invita a tus amigos a disfrutar de L!N MOVIES! Copia el enlace para descargar la aplicación.</p>
+  <div class="share-app-url" id="shareAppUrl">https://www.mediafire.com/file/3t4comoawti19py/LinMovies+.apk/file</div>
+  <button id="copyAppUrlBtn" type="button" onclick="copyAppDownloadUrl()">▣ COPIAR URL DE DESCARGA</button>
+  <button id="closeShareApp" type="button" onclick="closeShareApp()">CERRAR</button>
+ </div>
+</section>
+ <section id="seriesArea"><div class="section-head"><h2>▶ Reproductor de serie</h2><span class="muted" id="seriesStatus">Selecciona un capítulo</span></div>
+  <div class="series-player-wrap"><div id="seriesPlayer"><div class="player-label"><strong id="playingName">Selecciona un capítulo</strong><div class="player-actions"><button class="player-small" onclick="transmitirWebVideoCaster()">📺 TV</button><button class="player-small" onclick="closeDetail()">✕</button></div></div><iframe id="seriesFrame" style="display:none" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe><div id="seriesPlaceholder"><div class="play-icon">▶</div><strong style="font-size:11px">L!N MOVIES</strong><span style="font-size:10px">Selecciona un capítulo</span></div></div></div>
+  <div class="season-heading"><h3>Temporadas</h3><span class="muted" id="seasonCount"></span></div><div id="seasonSelect" class="season-list"></div><div class="episode-heading"><h3>Capítulos</h3><span class="muted" id="episodeCount"></span></div><div class="episode-hint">Desliza horizontalmente para elegir un capítulo.</div><div id="episodes" class="episode-list"></div>
+ </section>
+</div></section>
+
+<section id="moviePlayer"><div class="movie-player-header"><button class="movie-player-back" onclick="backFromMovie()">← VOLVER A L!N MOVIES</button></div><iframe id="movieFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></section>
+<script>
+"use strict";
+/* L!N MOVIES - carga incremental. Las claves se mantienen como fueron entregadas. */
+const TMDB_KEY="686e8f50b2135e3c32f670ec018df888";
+const MOVIEDAYS_KEY="md_live_0b6ea1db1d5c6a2eae7243a29e5be792";
+const TMDB="https://api.themoviedb.org/3",IMG="https://image.tmdb.org/t/p/w500",BG="https://image.tmdb.org/t/p/w1280",MOVIEDAYS="https://moviedays.lat/api/share.php",PLAYER="https://lincarter208-beep.github.io/Reproductor/player-lin-movies.html";
+const CACHE="LIN_MOVIES_DATABASE_V8",CACHE_DURATION=12*60*60*1000,BATCH=32,MAX_PAGES=500,MAX_EMPTY_PAGES=3,VERIFY_WORKERS=5;
+const state={items:[],filtered:[],page:0,nextApiPage:1,hasMore:true,mode:"all",current:null,seasons:[],currentEpisodes:[],currentSeason:1,currentEpisode:null,episodeRequest:0,detailRequest:0,searchRequest:0,searchTimer:null,loadingMore:false,observerBusy:false,initialized:false,refreshing:false};
+const el=id=>document.getElementById(id);
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&",
+  "<":"<",
+  ">":">",
+  '"':""",
+  "'":"'"
+ })[c]);
+}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function itemKey(x){return x.type+":"+x.id;}
+function placeholder(){return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="100%" height="100%" fill="#151e2b"></rect><text x="50%" y="50%" fill="#9ba7b8" font-size="18" text-anchor="middle">L!N MOVIES</text></svg>');}
+function imgURL(path){return path?IMG+path:placeholder();}
+function safeImg(img){if(img)img.onerror=()=>{img.onerror=null;img.src=placeholder();};}
+function validKeys(){return Boolean(TMDB_KEY&&MOVIEDAYS_KEY);}
+async function tmdb(path,params={}){const u=new URL(TMDB+path);u.searchParams.set("api_key",TMDB_KEY);u.searchParams.set("language","es-ES");Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null)u.searchParams.set(k,String(v));});const r=await fetch(u);if(!r.ok)throw Error("TMDB "+r.status);return r.json();}
+function normalize(x,type){return{id:Number(x.id),type,title:x.title||x.name||"Sin título",poster:x.poster_path||null,backdrop:x.backdrop_path||null,overview:x.overview||"",year:(x.release_date||x.first_air_date||"").slice(0,4),rating:x.vote_average||0,playUrl:null,firstSeason:null,firstEpisode:null};}
+async function movieDays(item,se=1,ep=1){const u=new URL(MOVIEDAYS);u.searchParams.set("key",MOVIEDAYS_KEY);u.searchParams.set("tmdb",String(item.id));u.searchParams.set("type",item.type);if(item.type==="serie"){u.searchParams.set("se",String(se));u.searchParams.set("ep",String(ep));}const r=await fetch(u);if(!r.ok)throw Error("MovieDays "+r.status);const d=await r.json();if(d.success!==true)return null;if(d.embed_url)return d.embed_url;if(Array.isArray(d.embeds)){const f=d.embeds.find(x=>x&&x.embed_url);if(f)return f.embed_url;}return null;}
+function urlValida(url){try{const u=new URL(url);return u.protocol==="http:"||u.protocol==="https:";}catch(e){return false;}}
+async function transmitirWebVideoCaster(){const item=state.current;if(!item){alert("No hay contenido seleccionado.");return;}try{let url;if(item.type==="movie")url=item.playUrl||await movieDays(item);else url=await movieDays(item,state.currentSeason||item.firstSeason||1,state.currentEpisode||item.firstEpisode||1);if(!urlValida(url)){alert("No se encontró un enlace válido para transmitir.");return;}const title=item.type==="serie"?item.title+" - T"+(state.currentSeason||1)+" E"+(state.currentEpisode||1):item.title;location.href="wvc-x-callback://open?title="+encodeURIComponent(title)+"&url="+encodeURIComponent(url);}catch(e){console.error(e);alert("No se pudo preparar la transmisión: "+e.message);}}
+async function getFirstEpisode(item){const info=await tmdb("/tv/"+item.id);const seasons=(info.seasons||[]).filter(s=>Number(s.season_number)>0).sort((a,b)=>a.season_number-b.season_number);for(const season of seasons){try{const d=await tmdb("/tv/"+item.id+"/season/"+season.season_number);const ep=(d.episodes||[]).filter(x=>Number(x.episode_number)>0).sort((a,b)=>a.episode_number-b.episode_number)[0];if(ep)return{season:Number(season.season_number),episode:Number(ep.episode_number)};}catch(e){}}return null;}
+async function verifyItem(item){try{if(item.type==="movie"){const url=await movieDays(item);return url?{...item,playUrl:url}:null;}const first=await getFirstEpisode(item);if(!first)return null;const url=await movieDays(item,first.season,first.episode);return url?{...item,firstSeason:first.season,firstEpisode:first.episode}:null;}catch(e){console.warn("No disponible:",item.title,e);return null;}}
+async function getCandidates(page){const [m,s]=await Promise.all([tmdb("/discover/movie",{sort_by:"popularity.desc",page,include_adult:"false","vote_count.gte":5}),tmdb("/discover/tv",{sort_by:"popularity.desc",page,include_adult:"false","vote_count.gte":5})]);return shuffle([...(m.results||[]).map(x=>normalize(x,"movie")),...(s.results||[]).map(x=>normalize(x,"serie"))]);}
+async function verifyAll(items){const results=[];let index=0,done=0;const bar=el("bar");const workers=Array.from({length:Math.min(VERIFY_WORKERS,items.length)},async()=>{while(index<items.length){const item=items[index++];const v=await verifyItem(item);if(v)results.push(v);done++;if(bar)bar.style.width=(done/items.length*100)+"%";}});await Promise.all(workers);return results;}
+function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify({time:Date.now(),items:state.items,nextApiPage:state.nextApiPage,hasMore:state.hasMore}));}catch(e){console.warn("Caché no disponible",e);}}
+function loadCache(){try{return JSON.parse(localStorage.getItem(CACHE));}catch(e){return null;}}
+function matchesMode(x){return state.mode==="all"||(state.mode==="movie"&&x.type==="movie")||(state.mode==="serie"&&x.type==="serie");}
+function addToFiltered(items){const known=new Set(state.filtered.map(itemKey));const fresh=items.filter(x=>matchesMode(x)&&!known.has(itemKey(x)));state.filtered.push(...shuffle(fresh));}
+function setStatus(message,loading=false){const s=el("status");if(s){s.textContent=message;s.dataset.loading=loading?"1":"0";s.style.color=loading?"#ed2638":"#9ba7b8";}}
+let statusHideTimer=null;
+function showLoading(message){
+ clearTimeout(statusHideTimer);setStatus("⏳ "+message,true);
+ const progress=el("loadMoreProgress");
+ if(progress&&!progress.hidden){
+  const label=el("loadMoreProgressText"),count=el("loadMoreProgressCount");
+  if(label)label.textContent="⏳ "+message.toUpperCase();
+  if(count)count.textContent="Catálogo: "+state.items.length+" títulos cargados";
+ }
+}
+function hideLoading(message=""){setStatus(message,false);if(message){clearTimeout(statusHideTimer);statusHideTimer=setTimeout(()=>{if(el("status")?.dataset.loading==="0")setStatus("");},3500);}}
+async function loadMoreCatalog(){
+ if(state.loadingMore||!state.hasMore)return false;
+ if(!validKeys()){setStatus("No se pudieron validar las claves.");return false;}
+ state.loadingMore=true;let addedVisible=0,emptyPages=0,pagesChecked=0;
+ try{
+  showLoading("Buscando más películas y series...");
+  while(state.hasMore&&emptyPages<MAX_EMPTY_PAGES&&addedVisible===0&&pagesChecked<MAX_EMPTY_PAGES){
+   const page=state.nextApiPage;if(page>MAX_PAGES){state.hasMore=false;break;}
+   showLoading("Descubriendo contenido · Página "+page+"...");
+   const candidates=await getCandidates(page);state.nextApiPage=page+1;pagesChecked++;
+   if(!candidates.length){state.hasMore=false;break;}
+   const existing=new Set(state.items.map(itemKey));const unique=candidates.filter(x=>!existing.has(itemKey(x)));
+   if(!unique.length){emptyPages++;continue;}
+   showLoading("Comprobando disponibilidad · "+unique.length+" títulos...");
+   const verified=await verifyAll(unique);const known=new Set(state.items.map(itemKey));const fresh=verified.filter(x=>!known.has(itemKey(x)));
+   if(fresh.length){state.items.push(...fresh);const visible=fresh.filter(matchesMode);addToFiltered(visible);addedVisible+=visible.length;saveCache();el("count").textContent=state.filtered.length+" títulos";}
+   else emptyPages++;
+   saveCache();
+  }
+  if(!state.hasMore){hideLoading("Has llegado al final del catálogo disponible.");updateLoadMoreButton();}
+  else if(addedVisible){hideLoading("✓ "+addedVisible+" nuevos títulos cargados. Sigue bajando.");updateLoadMoreButton();}
+  else{hideLoading("No se encontraron títulos nuevos en esta tanda. Sigue bajando para continuar.");updateLoadMoreButton();}
+  return addedVisible>0;
+ }catch(error){console.error("Carga progresiva:",error);hideLoading("Error de conexión. Pulsa CARGAR MÁS CONTENIDO para reintentar.");updateLoadMoreButton();return false;}
+ finally{state.loadingMore=false;saveCache();}
+}
+function sentinelVisible(){const s=el("sentinel");if(!s)return false;return s.getBoundingClientRect().top<=window.innerHeight+900;}
+function esperar(ms){return new Promise(r=>setTimeout(r,ms));}
+async function advanceCatalog(){
+ if(state.observerBusy||state.loadingMore)return;state.observerBusy=true;
+ try{
+  let cycles=0;
+  while(sentinelVisible()&&state.hasMore&&cycles<8){
+   cycles++;if(renderGrid()){await esperar(60);continue;}
+   const oldItems=state.items.length,oldPage=state.nextApiPage;
+   await loadMoreCatalog();
+   if(state.items.length===oldItems&&state.nextApiPage===oldPage)break;
+   await esperar(100);
+  }
+ }catch(e){console.error("Scroll continuo:",e);}
+ finally{
+  state.observerBusy=false;
+  updateLoadMoreButton();
+  if(sentinelVisible()&&state.hasMore&&!state.loadingMore)setTimeout(advanceCatalog,350);
+ }
+}
+function updateLoadMoreButton(){
+ const b=el("loadMoreBtn"),p=el("loadMoreProgress");
+ if(!b)return;
+ const busy=!!(state.loadingMore||state.observerBusy);
+ b.hidden=!state.hasMore||busy;
+ if(p)p.hidden=!busy||!state.hasMore;
+ if(!busy){
+  b.disabled=false;
+  b.textContent="＋ CARGAR MÁS CONTENIDO";
+ }
+}
+function showLoadMoreProgress(){
+ const b=el("loadMoreBtn"),p=el("loadMoreProgress");
+ if(b)b.hidden=true;
+ if(p)p.hidden=false;
+ const count=el("loadMoreProgressCount");
+ if(count)count.textContent="Hay "+state.items.length+" títulos cargados. Buscando más contenido...";
+}
+async function loadMoreManual(){
+ if(state.loadingMore||state.observerBusy||!state.hasMore)return;
+
+ state.observerBusy=true;
+ showLoadMoreProgress();
+ showLoading("Cargando más películas y series...");
+
+ try{
+  // Primero muestra contenido que ya estaba verificado.
+  const rendered=renderGrid();
+
+  // Si no hay más contenido guardado, solicita otra tanda.
+  if(!rendered){
+   const added=await loadMoreCatalog();
+
+   // Muestra los títulos nuevos cuando estén verificados.
+   if(added){
+    renderGrid();
+   }
+  }
+ }catch(error){
+  console.error("Error al cargar más:",error);
+  hideLoading("Error de conexión. Intenta nuevamente.");
+ }finally{
+  state.observerBusy=false;
+  updateLoadMoreButton();
+ }
+}
+if(window.catalogObserver)window.catalogObserver.disconnect();
+window.catalogObserver=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))advanceCatalog();},{root:null,rootMargin:"900px 0px",threshold:0});
+window.catalogObserver.observe(el("sentinel"));
+let scrollTimer=null;window.addEventListener("scroll",()=>{if(scrollTimer)return;scrollTimer=setTimeout(()=>{scrollTimer=null;if(sentinelVisible())advanceCatalog();},140);},{passive:true});
+window.addEventListener("resize",()=>{if(sentinelVisible())advanceCatalog();});
+async function init(){if(state.initialized)return;state.initialized=true;const cache=loadCache();if(cache&&Array.isArray(cache.items)&&cache.items.length){state.items=cache.items;state.nextApiPage=Number(cache.nextApiPage)||1;state.hasMore=cache.hasMore!==false;renderHome();if(Date.now()-Number(cache.time||0)<CACHE_DURATION&&state.nextApiPage>1){hideLoading("Catálogo guardado. Sigue bajando para descubrir más.");if(sentinelVisible())advanceCatalog();return;}}if(!validKeys()){setStatus("No se pudieron validar las claves.");return;}if(!state.items.length){await loadMoreCatalog();renderHome();}else{hideLoading("Actualizando catálogo en segundo plano...");loadMoreCatalog().then(()=>{renderGrid();});}}
+async function refreshCatalog(closeMenu=true){if(state.loadingMore)return;if(!validKeys()){alert("Configura las claves.");return;}if(closeMenu)el("menu").classList.remove("open");state.items=[];state.filtered=[];state.page=0;state.nextApiPage=1;state.hasMore=true;updateLoadMoreButton();el("catalogo").innerHTML="";el("heroes").innerHTML="";el("topList").innerHTML="";el("empty").style.display="none";el("bar").style.width="0%";try{localStorage.removeItem(CACHE);}catch(e){}renderHome();await loadMoreCatalog();renderHome();if(sentinelVisible())advanceCatalog();}
+function getFiltered(){let list=state.items;if(state.mode==="movie")list=list.filter(x=>x.type==="movie");if(state.mode==="serie")list=list.filter(x=>x.type==="serie");return shuffle(list);}
+function renderHome(){renderHeroes();renderTop();state.filtered=getFiltered();state.page=0;renderGrid(true);updateLoadMoreButton();}
+function setMode(mode){state.mode=mode;el("catalogTitle").textContent={all:"Todo el contenido",movie:"Películas",serie:"Series"}[mode];state.filtered=getFiltered();state.page=0;renderGrid(true);el("menu").classList.remove("open");el("searchArea").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});setTimeout(advanceCatalog,400);}
+function renderHeroes(){el("heroes").innerHTML=shuffle(state.items).slice(0,5).map(x=>`<article class="hero" onclick="openDetail(${x.id},'${x.type}')"><img loading="lazy" src="${x.backdrop?BG+x.backdrop:imgURL(x.poster)}" alt=""><div class="hero-info"><span class="hero-tag">${x.type==="movie"?"PELÍCULA":"SERIE"}</span><br><strong>${escapeHTML(x.title)}</strong><small>${escapeHTML(x.year)}</small></div></article>`).join("");}
+function renderTop(){el("topList").innerHTML=shuffle(state.items).slice(0,10).map((x,i)=>`<article class="top-card" onclick="openDetail(${x.id},'${x.type}')"><img loading="lazy" src="${imgURL(x.poster)}" alt=""><span class="top-number">${String(i+1).padStart(2,"0")}</span><span class="top-name">${escapeHTML(x.title)}</span></article>`).join("");}
+function renderGrid(reset=false){if(reset){el("catalogo").innerHTML="";state.page=0;}const start=state.page*BATCH,list=state.filtered.slice(start,start+BATCH);el("count").textContent=state.filtered.length+" títulos";if(!list.length){el("empty").style.display=state.page===0&&state.items.length===0?"block":"none";return false;}el("empty").style.display="none";el("catalogo").insertAdjacentHTML("beforeend",list.map(x=>`<article class="movie" onclick="openDetail(${x.id},'${x.type}')"><img loading="lazy" src="${imgURL(x.poster)}" alt="${escapeHTML(x.title)}"><div class="movie-info"><div class="movie-title">${escapeHTML(x.title)}</div><div class="movie-meta">${x.type==="movie"?"PELÍCULA":"SERIE"} · ${escapeHTML(x.year)}</div></div></article>`).join(""));state.page++;return true;}
+function openDetail(id,type){const item=state.items.find(x=>x.id===Number(id)&&x.type===type);if(!item)return;state.current=item;state.detailRequest++;state.currentEpisode=null;stopSeries();el("detail").style.display="block";document.body.style.overflow="hidden";el("detail").scrollTop=0;el("detailTitle").textContent=item.title;el("detailTag").textContent=type==="movie"?"PELÍCULA":"SERIE";el("detailYear").textContent=item.year?"Año: "+item.year:"";el("detailMeta").innerHTML=`${item.rating?`<span class="meta-chip">★ ${Number(item.rating).toFixed(1)}</span>`:""}<span class="meta-chip">${type==="movie"?"Película":"Serie"}</span>`;el("detailDesc").textContent=item.overview||"Sin descripción disponible.";el("detailDesc").classList.remove("expanded");el("descriptionToggle").style.display=item.overview?"inline-block":"none";el("descriptionToggle").textContent="Leer descripción completa ↓";el("detailPoster").src=imgURL(item.poster);el("detailBg").src=item.backdrop?BG+item.backdrop:imgURL(item.poster);safeImg(el("detailPoster"));safeImg(el("detailBg"));el("playMovie").style.display=type==="movie"?"inline-block":"none";el("seriesArea").style.display=type==="serie"?"block":"none";el("playMovie").onclick=()=>playMovie(item);if(type==="serie")loadSeasons(item);}
+function toggleDescription(){const d=el("detailDesc"),expanded=d.classList.toggle("expanded");el("descriptionToggle").textContent=expanded?"Ver menos ↑":"Leer descripción completa ↓";}
+function closeDetail(){stopSeries();state.detailRequest++;state.current=null;el("detail").style.display="none";document.body.style.overflow="";}
+async function playMovie(item){const b=el("playMovie");b.disabled=true;b.textContent="CARGANDO...";try{const url=item.playUrl||await movieDays(item);if(!url)throw Error("Película no disponible.");item.playUrl=url;el("movieFrame").src=PLAYER+"?src="+encodeURIComponent(url)+"&type=iframe";el("moviePlayer").style.display="block";document.body.style.overflow="hidden";}catch(e){alert(e.message);}finally{b.disabled=false;b.textContent="▶ REPRODUCIR";}}
+function backFromMovie(){el("movieFrame").src="about:blank";el("moviePlayer").style.display="none";document.body.style.overflow="hidden";}
+async function loadSeasons(item){const req=state.detailRequest;el("seasonSelect").innerHTML='<div class="loading-text">Cargando temporadas...</div>';el("episodes").innerHTML="";el("seriesPlayer").style.display="block";el("seriesFrame").style.display="none";el("seriesPlaceholder").style.display="flex";el("playingName").textContent="Selecciona un capítulo";try{const data=await tmdb("/tv/"+item.id);if(req!==state.detailRequest||state.current!==item)return;state.seasons=(data.seasons||[]).filter(s=>Number(s.season_number)>0).sort((a,b)=>a.season_number-b.season_number);el("seasonCount").textContent=state.seasons.length+" temporadas";if(!state.seasons.length){el("seasonSelect").innerHTML="";el("episodes").innerHTML='<div class="loading-text">Sin temporadas.</div>';return;}el("seasonSelect").innerHTML=state.seasons.map(s=>`<button class="season-btn" data-season="${s.season_number}" onclick="selectSeason(${s.season_number})">${escapeHTML(s.name||"Temporada "+s.season_number)}</button>`).join("");const first=state.seasons.find(s=>s.season_number===item.firstSeason)||state.seasons[0];await selectSeason(first.season_number);}catch(e){el("seasonSelect").innerHTML='<div class="loading-text">Error al cargar temporadas.</div>';}}
+async function selectSeason(season){const item=state.current;if(!item)return;const req=++state.episodeRequest;state.currentSeason=Number(season);state.currentEpisode=null;document.querySelectorAll(".season-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.season)===Number(season)));el("episodes").innerHTML='<div class="loading-text">Cargando capítulos...</div>';try{const data=await tmdb("/tv/"+item.id+"/season/"+season);if(req!==state.episodeRequest||state.current!==item)return;state.currentEpisodes=(data.episodes||[]).filter(e=>Number(e.episode_number)>0).sort((a,b)=>a.episode_number-b.episode_number);el("episodeCount").textContent=state.currentEpisodes.length+" capítulos";renderEpisodes();}catch(e){if(req===state.episodeRequest)el("episodes").innerHTML='<div class="loading-text">Error al cargar capítulos.</div>';}}
+function renderEpisodes(){const eps=state.currentEpisodes;if(!eps.length){el("episodes").innerHTML='<div class="loading-text">No hay capítulos.</div>';return;}el("episodes").innerHTML=eps.map(ep=>`<button class="episode" data-ep="${ep.episode_number}" onclick="playEpisode(${ep.episode_number})"><div class="episode-number"><strong>${String(ep.episode_number).padStart(2,"0")}</strong></div><div class="episode-info"><strong>${escapeHTML(ep.name||"Capítulo "+ep.episode_number)}</strong><small>CAPÍTULO ${ep.episode_number}</small></div></button>`).join("");}
+async function playEpisode(number){const item=state.current;if(!item)return;const season=state.currentSeason,req=++state.episodeRequest,ep=state.currentEpisodes.find(x=>Number(x.episode_number)===Number(number));if(!ep)return;state.currentEpisode=number;document.querySelectorAll(".episode").forEach(b=>b.classList.toggle("active",Number(b.dataset.ep)===Number(number)));el("playingName").textContent=item.title+" · T"+season+" E"+number;el("seriesStatus").textContent="Cargando capítulo "+number;el("seriesPlayer").style.display="block";el("seriesFrame").style.display="none";el("seriesPlaceholder").style.display="flex";el("seriesPlaceholder").innerHTML=`<div class="play-icon">▶</div><strong style="font-size:11px">CARGANDO CAPÍTULO ${number}</strong><span style="font-size:10px">Preparando reproducción...</span>`;try{const url=await movieDays(item,season,number);if(req!==state.episodeRequest)return;if(!url)throw Error("Capítulo no disponible.");el("seriesFrame").src=PLAYER+"?src="+encodeURIComponent(url)+"&type=iframe";el("seriesFrame").style.display="block";el("seriesPlaceholder").style.display="none";el("seriesStatus").textContent="Temporada "+season+" · Capítulo "+number;}catch(e){if(req!==state.episodeRequest)return;el("seriesFrame").src="about:blank";el("seriesFrame").style.display="none";el("seriesPlaceholder").style.display="flex";el("seriesPlaceholder").innerHTML='<div class="play-icon">!</div><strong style="font-size:11px">CAPÍTULO NO DISPONIBLE</strong><span style="font-size:10px">Prueba otro capítulo.</span>';el("seriesStatus").textContent="No disponible";}}
+function stopSeries(){state.episodeRequest++;state.currentEpisode=null;if(el("seriesFrame")){el("seriesFrame").src="about:blank";el("seriesFrame").style.display="none";}if(el("seriesPlayer"))el("seriesPlayer").style.display="none";if(el("seriesPlaceholder"))el("seriesPlaceholder").style.display="flex";if(el("playingName"))el("playingName").textContent="Selecciona un capítulo";}
+function toggleSearch(){el("searchArea").classList.toggle("open");if(el("searchArea").classList.contains("open"))el("search").focus();}
+el("search").addEventListener("input",()=>{clearTimeout(state.searchTimer);const q=el("search").value.trim();if(q.length<2){state.searchRequest++;el("searchResults").innerHTML="";el("searchStatus").textContent="";return;}state.searchTimer=setTimeout(()=>searchContent(q),450);});
+async function searchContent(q){const req=++state.searchRequest;el("searchStatus").textContent="Buscando...";try{const [m,s]=await Promise.all([tmdb("/search/movie",{query:q}),tmdb("/search/tv",{query:q})]);if(req!==state.searchRequest)return;const candidates=[...(m.results||[]).map(x=>normalize(x,"movie")),...(s.results||[]).map(x=>normalize(x,"serie"))].filter(x=>x.poster).slice(0,16);let i=0;const verified=[];async function worker(){while(i<candidates.length){const x=candidates[i++],v=await verifyItem(x);if(v)verified.push(v);}}await Promise.all(Array.from({length:4},worker));if(req!==state.searchRequest)return;const known=new Set(state.items.map(itemKey));verified.forEach(x=>{if(!known.has(itemKey(x))){state.items.push(x);known.add(itemKey(x));}});saveCache();el("searchStatus").textContent=verified.length+" resultados disponibles";el("searchResults").innerHTML=verified.map(x=>`<article class="movie" onclick="openDetail(${x.id},'${x.type}')"><img loading="lazy" src="${imgURL(x.poster)}" alt=""><div class="movie-info"><div class="movie-title">${escapeHTML(x.title)}</div></div></article>`).join("");}catch(e){if(req===state.searchRequest)el("searchStatus").textContent="No se pudo buscar.";}}
+function toggleMenu(){el("menu").classList.toggle("open");}
+document.addEventListener("click",e=>{if(!e.target.closest("header"))el("menu").classList.remove("open");});
+function requestContent(){el("menu").classList.remove("open");window.open("https://lincarter208-beep.github.io/-lin-pedidos/pedidos-index.html","_blank");}
+function connectTV(){
+ el("menu").classList.remove("open");
+ // AppCreator24 interpreta el esquema go: como navegación a una pantalla interna.
+ const commandLink=document.createElement("a");
+ commandLink.href="go:infoTV";
+ commandLink.style.display="none";
+ document.body.appendChild(commandLink);
+ try{
+  commandLink.click();
+ }catch(error){
+  console.error("No se pudo ejecutar el comando go:infoTV",error);
+ }
+ setTimeout(()=>commandLink.remove(),1000);
+}
+const APP_DOWNLOAD_URL="https://www.mediafire.com/file/3t4comoawti19py/LinMovies+.apk/file";
+function shareApp(){
+ const panel=el("shareAppModal");
+ if(!panel)return;
+ panel.classList.toggle("open");
+}
+function closeShareApp(){
+ const panel=el("shareAppModal");
+ if(panel)panel.classList.remove("open");
+}
+async function copyAppDownloadUrl(){
+ const button=el("copyAppUrlBtn");
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(APP_DOWNLOAD_URL);
+  }else{
+   const field=document.createElement("textarea");
+   field.value=APP_DOWNLOAD_URL;
+   field.setAttribute("readonly","");
+   field.style.position="fixed";
+   field.style.opacity="0";
+   document.body.appendChild(field);
+   field.select();
+   const copied=document.execCommand("copy");
+   field.remove();
+   if(!copied)throw Error("No se pudo copiar automáticamente.");
+  }
+  if(button)button.textContent="✓ URL COPIADA";
+  setTimeout(()=>{if(button)button.textContent="▣ COPIAR URL DE DESCARGA";},2200);
+ }catch(error){
+  if(button)button.textContent="NO SE PUDO COPIAR";
+  console.error("Error al copiar URL:",error);
+ }
+}
+init();
+</script>
+</body>
+</html>
