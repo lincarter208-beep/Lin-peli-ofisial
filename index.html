@@ -54,7 +54,7 @@ main{max-width:1250px;margin:auto;padding:13px}#searchArea{display:none;margin-b
  <div class="head-actions"><button class="head-btn" onclick="toggleSearch()">⌕</button><button class="head-btn" onclick="toggleMenu()">☰</button></div>
  <div id="menu">
   <button class="menu-item" onclick="setMode('all')">⌂ Inicio · Todo</button><button class="menu-item" onclick="setMode('movie')">▣ Películas</button><button class="menu-item" onclick="setMode('serie')">▤ Series</button><hr style="border-color:#263244">
-  <button class="menu-item" onclick="refreshCatalog()">↻ Actualizar contenido</button><button class="menu-item" onclick="requestContent()">✉ Pedir contenido</button><button class="menu-item" onclick="connectTV()">▣ Conectar TV</button>
+  <button class="menu-item" onclick="refreshCatalog()">↻ Actualizar contenido</button><button class="menu-item" <button class="menu-item" onclick="connectTV()">▣ Conectar TV</button>
  </div>
 </header>
 <main id="home">
@@ -305,6 +305,22 @@ async function copyAppDownloadUrl(){
  }
 }
 init();
+ function habilitarPiP(){
+  ["movieFrame","seriesFrame"].forEach(id=>{
+    const frame=document.getElementById(id);
+    if(!frame)return;
+
+    frame.setAttribute(
+      "allow",
+      "autoplay; fullscreen; picture-in-picture; encrypted-media"
+    );
+
+    frame.setAttribute("allowfullscreen","");
+    frame.setAttribute("webkitallowfullscreen","");
+  });
+}
+
+habilitarPiP();
 </script>
 </body>
 </html>
