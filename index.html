@@ -85,7 +85,12 @@ main{max-width:1250px;margin:auto;padding:13px}#searchArea{display:none;margin-b
  </section>
 </div></section>
 
-<section id="moviePlayer"><div class="movie-player-header"><button class="movie-player-back" onclick="backFromMovie()">← VOLVER A L!N MOVIES</button></div><iframe id="movieFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></section>
+<section id="moviePlayer"><div class="movie-player-header"><button class="movie-player-back" onclick="backFromMovie()">← VOLVER A L!N MOVIES</button></div><iframe
+ id="movieFrame"
+ allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+ allowfullscreen
+ webkitallowfullscreen>
+</iframe></section>
 <script>
 "use strict";
 /* L!N MOVIES - carga incremental. Las claves se mantienen como fueron entregadas. */
@@ -305,21 +310,22 @@ async function copyAppDownloadUrl(){
  }
 }
 init();
- function habilitarPiP(){
-  ["movieFrame","seriesFrame"].forEach(id=>{
-    const frame=document.getElementById(id);
-    if(!frame)return;
+ /* L!N MOVIES - Permisos de pantalla flotante */
+function habilitarPiP() {
+    const reproductores = ["movieFrame", "seriesFrame"];
 
-    frame.setAttribute(
-      "allow",
-      "autoplay; fullscreen; picture-in-picture; encrypted-media"
-    );
+    reproductores.forEach(function(id) {
+        const frame = document.getElementById(id);
+        if (!frame) return;
 
-    frame.setAttribute("allowfullscreen","");
-    frame.setAttribute("webkitallowfullscreen","");
-  });
+        frame.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+        frame.setAttribute("allowfullscreen", "");
+        frame.setAttribute("webkitallowfullscreen", "");
+    });
 }
 
+document.addEventListener("DOMContentLoaded", habilitarPiP);
+window.addEventListener("load", habilitarPiP);
 habilitarPiP();
 </script>
 </body>
