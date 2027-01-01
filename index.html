@@ -926,21 +926,18 @@ async function shareCurrent(){
  }
 }
 
-/* INICIO DE LA APLICACIÓN */
-/* =====================================
-   L!N MOVIES - MEMORIA DE NAVEGACIÓN
-   Recuerda la última sección visitada
-===================================== */
+/* ==========================================
+   L!N MOVIES - MEMORIA DE NAVEGACIÓN V2
+========================================== */
 
 const LIN_MEMORY_KEY = "lin_movies_navigation_memory";
-
 let linRestoringMemory = false;
 let linScrollTimer = null;
 
 function linGetMemory() {
   try {
     return JSON.parse(localStorage.getItem(LIN_MEMORY_KEY)) || {};
-  } catch (error) {
+  } catch (e) {
     return {};
   }
 }
@@ -948,163 +945,232 @@ function linGetMemory() {
 function linSaveMemory(data) {
   if (linRestoringMemory) return;
 
-  const old = linGetMemory();
-
-  localStorage.setItem(
-    LIN_MEMORY_KEY,
-    JSON.stringify({
-      ...old,
+  try {
+    localStorage.setItem(LIN_MEMORY_KEY, JSON.stringify({
+      ...linGetMemory(),
       ...data,
       updatedAt: Date.now()
-    })
-  );
+    }));
+  } catch (e) {
+    console.warn("No se pudo guardar la memoria:", e);
+  }
 }
 
-// Guardar posición de desplazamiento
+// Guardar desplazamiento
 window.addEventListener("scroll", () => {
   if (linRestoringMemory) return;
 
   clearTimeout(linScrollTimer);
-
   linScrollTimer = setTimeout(() => {
-    linSaveMemory({
-      scrollY: window.scrollY
-    });
-  }, 250);
+    linSaveMemory({ scrollY: window.scrollY });
+  }, 300);
 }, { passive: true });
 
 window.addEventListener("pagehide", () => {
+  linSaveMemory({ scrollY: window.scrollY });
+});
+
+// Detectar las secciones que visita el usuario
+document.addEventListener("click", event => {
+  if (linRestoringMemory) return;
+
+  const nav = event.target.closest(".nav-btn");
+
+  if (nav) {
+    linSaveMemory({
+      section: nav.dataset.screen,
+      scrollY: 0
+    });
+    return;
+  }
+
+  // Botón de búsqueda del encabezado
+  const searchButton = event.target.closest(
+    'button[onclick*="showScreen(\'search\')"]'
+  );
+
+  if (searchButton) {
+    linSaveMemory({ section: "search", scrollY: 0 });
+    return;
+  }
+
+  // Categorías
+  const category = event.target.closest("[data-category]");
+
+  if (category) {
+    linSaveMemory({
+      section: "category",
+      category: category.dataset.category,
+      scrollY: 0
+    });
+    return;
+  }
+
+  // Géneros
+  const genre = event.target.closest("[data-genre]");
+
+  if (genre) {
+    linSaveMemory({
+      section: "genre",
+      category: genre.dataset.genre,
+      scrollY: 0
+    });
+    return;
+  }
+
+  // Fichas de películas y series
+  const card = event.target.closest(".card[data-item-key]");
+
+  if (card) {
+    const item = itemRegistry.get(card.dataset.itemKey);
+
+    if (item) {
+      linSaveMemory({
+        section: "detail",
+        itemId: item.id,
+        itemType: item.type,
+        scrollY: window.scrollY
+      });
+    }
+    return;
+  }
+
+  // Contenido destacado
+  if (event.target.closest("#banner button") && bannerItem) {
+    linSaveMemory({
+      section: "detail",
+      itemId: bannerItem.id,
+      itemType: bannerItem.type,
+      scrollY: window.scrollY
+    });
+  }
+}, true);
+
+// Recordar búsquedas
+$("searchInput").addEventListener("input", () => {
+  if (linRestoringMemory) return;
+
   linSaveMemory({
-    scrollY: window.scrollY
+    section: "search",
+    search: $("searchInput").value.trim(),
+    scrollY: 0
   });
 });
 
-// Recordar funciones de navegación
-function linRememberFunction(name, type) {
-  const original = window[name];
-
-  if (typeof original !== "function") return;
-
-  window[name] = function (...args) {
-    if (!linRestoringMemory) {
-      const memory = {
-        section: type,
-        args: args,
-        scrollY: 0
-      };
-
-      if (type === "detail") {
-        memory.itemId = args[0];
-        memory.itemType = args[1];
-      }
-
-      if (type === "search") {
-        memory.search = args[0];
-      }
-
-      if (type === "category" || type === "genre") {
-        memory.category = args[0];
-      }
-
-      linSaveMemory(memory);
-    }
-
-    return original.apply(this, args);
-  };
-}
-
-linRememberFunction("loadHome", "home");
-linRememberFunction("openCategory", "category");
-linRememberFunction("openGenre", "genre");
-linRememberFunction("openDetail", "detail");
-linRememberFunction("searchContent", "search");
-
-// Restaurar la última visita
+// Recuperar la última visita
 async function linRestoreMemory() {
   const memory = linGetMemory();
   const params = new URLSearchParams(location.search);
 
-  const shared = params.get("ver");
-  const sharedCategory = params.get("categoria");
-
-  // Primero respetar enlaces compartidos
-  if (shared) {
-    const match = shared.match(/^(movie|serie):(\d+)$/);
-
-    if (match) {
-      linRestoringMemory = true;
-      await openDetail(Number(match[2]), match[1]);
-      linRestoringMemory = false;
-      return;
-    }
-  }
-
-  if (sharedCategory && categories[sharedCategory]) {
-    linRestoringMemory = true;
-    await openCategory(sharedCategory);
-    linRestoringMemory = false;
-    return;
-  }
-
-  if (!memory.section) {
-    renderGenres();
-    loadHome();
-    return;
-  }
-
   linRestoringMemory = true;
 
   try {
+    // Los enlaces compartidos tienen prioridad
+    if (params.has("ver")) {
+      await openSharedContent();
+      return;
+    }
+
+    if (params.has("categoria")) {
+      const category = params.get("categoria");
+
+      if (categories[category]) {
+        await openCategory(category);
+        return;
+      }
+    }
+
     switch (memory.section) {
+
       case "home":
+        showScreen("home");
+        await loadHome();
+        break;
+
+      case "catalog":
+        showScreen("home");
         await loadHome();
         break;
 
       case "category":
-        await openCategory(memory.category);
+        if (categories[memory.category]) {
+          await openCategory(memory.category);
+        } else {
+          showScreen("home");
+          await loadHome();
+        }
         break;
 
       case "genre":
         await openGenre(memory.category);
         break;
 
-      case "detail":
-        await openDetail(memory.itemId, memory.itemType);
+      case "search":
+        showScreen("search");
+
+        if (memory.search) {
+          $("searchInput").value = memory.search;
+          await searchContent(memory.search);
+        }
         break;
 
-      case "search":
-        await searchContent(memory.search);
+      case "detail": {
+        // Recuperar la ficha directamente desde TMDB
+        const type = memory.itemType;
+        const id = Number(memory.itemId);
+
+        if ((type !== "movie" && type !== "serie") || !id) {
+          showScreen("home");
+          await loadHome();
+          break;
+        }
+
+        const endpoint = type === "movie"
+          ? "/movie/" + id
+          : "/tv/" + id;
+
+        const data = await tmdb(endpoint);
+
+        if (!data || !data.id) {
+          throw Error("No se encontró la ficha.");
+        }
+
+        const item = registerItem(normalize(data, type));
+
+        await openDetail(item.id, item.type);
         break;
+      }
 
       default:
+        showScreen("home");
         renderGenres();
         await loadHome();
     }
 
-    requestAnimationFrame(() => {
-      window.scrollTo({
-        top: memory.scrollY || 0,
-        behavior: "auto"
-      });
-
-      linRestoringMemory = false;
-    });
+    // Recuperar la posición anterior
+    if (memory.section !== "detail") {
+      setTimeout(() => {
+        window.scrollTo({
+          top: memory.scrollY || 0,
+          behavior: "auto"
+        });
+      }, 350);
+    }
 
   } catch (error) {
-    console.error("Error restaurando L!N MOVIES:", error);
+    console.error("Error al recuperar la navegación:", error);
 
-    linRestoringMemory = false;
+    showScreen("home");
     renderGenres();
-    loadHome();
+    await loadHome();
+
+  } finally {
+    linRestoringMemory = false;
   }
 }
 
-// Iniciar memoria
+// Arrancar la aplicación una sola vez
 linRestoreMemory();
-
-// Revisar si la página fue abierta desde un enlace compartido.
-// Se ejecuta independientemente de la carga del catálogo.
-openSharedContent();
 
 </script>
 </body>
