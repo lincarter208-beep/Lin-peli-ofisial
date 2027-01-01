@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071522">
-<title>L!N MOVIES</title>
-<meta name="description" content="Películas, series, anime y géneros en L!N MOVIES.">
+<title>L!N MOVIES | Películas y Series</title>
+<meta name="description" content="Descubre películas, series, anime y terror en L!N MOVIES.">
+<meta property="og:site_name" content="L!N MOVIES">
+<meta property="og:type" content="website">
 
 <style>
 :root{
@@ -14,10 +16,7 @@
  --muted:#9bb0c2;--line:#25445b
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--white);
- font-family:Arial,sans-serif;padding-bottom:80px
-}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif;padding-bottom:80px}
 button,input{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
@@ -31,14 +30,12 @@ header{
 .logo span{color:var(--cyan)}
 .head-btn{
  width:40px;height:40px;border:1px solid var(--line);
- border-radius:12px;background:var(--panel);color:white;
- display:grid;place-items:center
+ border-radius:12px;background:var(--panel);color:white;display:grid;place-items:center
 }
 .head-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2}
 main{max-width:1250px;margin:auto;padding:13px}
 .screen{display:none}
 .screen.active{display:block}
-
 #banner{
  position:relative;height:215px;border-radius:17px;overflow:hidden;
  background:linear-gradient(120deg,#123c59,#071522);
@@ -60,68 +57,44 @@ main{max-width:1250px;margin:auto;padding:13px}
  padding:10px 15px;border-radius:8px;font-size:10px;font-weight:bold
 }
 .banner-dots{position:absolute;right:14px;top:14px;z-index:3;font-size:10px}
-
-.section-title{
- display:flex;align-items:center;justify-content:space-between;
- margin:23px 0 12px
-}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:23px 0 12px}
 .section-title h2{font-size:17px;margin:0}
 .view-all{
  border:1px solid #286080;background:#12344b;color:var(--cyan);
  padding:8px 11px;border-radius:9px;font-size:10px;font-weight:bold
 }
 .row-content{
- display:flex;gap:11px;overflow-x:auto;scrollbar-width:none;
- padding:2px 1px 10px
+ display:flex;gap:11px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 10px
 }
 .row-content::-webkit-scrollbar{display:none}
 .card{
- flex:0 0 116px;min-width:0;overflow:hidden;
- background:var(--panel);border:1px solid var(--line);
- border-radius:11px;cursor:pointer
+ flex:0 0 116px;min-width:0;overflow:hidden;background:var(--panel);
+ border:1px solid var(--line);border-radius:11px;cursor:pointer
 }
-.card img{
- width:100%;aspect-ratio:2/3;object-fit:cover;
- display:block;background:#17344b
-}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#17344b}
 .card-info{padding:8px}
-.card-title{
- font-size:10px;font-weight:bold;line-height:1.35;
- min-height:27px;max-height:28px;overflow:hidden
-}
+.card-title{font-size:10px;font-weight:bold;line-height:1.35;min-height:27px;max-height:28px;overflow:hidden}
 .card-meta{font-size:9px;color:var(--muted);margin-top:5px}
 .card:active{transform:scale(.97)}
-.catalog-grid{
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px
-}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .catalog-grid .card{width:100%;min-width:0}
 .catalog-grid .card-title{height:auto;min-height:27px}
-
 #searchInput{
- width:100%;padding:14px;border-radius:12px;
- border:1px solid var(--line);background:var(--panel);
- color:white;outline:none;margin:12px 0
+ width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);
+ background:var(--panel);color:white;outline:none;margin:12px 0
 }
 #searchInput:focus{border-color:var(--cyan)}
-.status{
- color:var(--muted);font-size:11px;text-align:center;padding:12px
-}
+.status{color:var(--muted);font-size:11px;text-align:center;padding:12px}
 #loadMore{
- display:block;margin:20px auto;padding:13px 25px;
- background:var(--blue);border:0;border-radius:10px;
- color:white;font-weight:900;font-size:11px
+ display:block;margin:20px auto;padding:13px 25px;background:var(--blue);
+ border:0;border-radius:10px;color:white;font-weight:900;font-size:11px
 }
 #loadMore:disabled{opacity:.5}
 .empty{text-align:center;color:var(--muted);padding:30px;font-size:12px}
-
-/* GÉNEROS */
-.genres-grid{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px
-}
+.genres-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .genre-card{
- min-height:100px;border:1px solid var(--line);
- border-radius:14px;padding:14px;text-align:left;color:white;
- background:linear-gradient(135deg,#173b55,#102438);
+ min-height:100px;border:1px solid var(--line);border-radius:14px;
+ padding:14px;text-align:left;color:white;background:linear-gradient(135deg,#173b55,#102438);
  position:relative;overflow:hidden
 }
 .genre-card strong{display:block;font-size:14px;margin-top:10px}
@@ -141,34 +114,25 @@ main{max-width:1250px;margin:auto;padding:13px}
  border-radius:9px;background:var(--panel);color:white;font-size:11px
 }
 .detail-cover{
- position:relative;margin-top:15px;border-radius:15px;
- overflow:hidden;background:var(--panel);min-height:175px
+ position:relative;margin-top:15px;border-radius:15px;overflow:hidden;
+ background:var(--panel);min-height:175px
 }
 .detail-cover>img{width:100%;height:200px;object-fit:cover;opacity:.35}
-.detail-main{
- display:flex;gap:13px;margin-top:-105px;
- position:relative;padding:0 12px
-}
+.detail-main{display:flex;gap:13px;margin-top:-105px;position:relative;padding:0 12px}
 #detailPoster{
- width:112px;flex-shrink:0;aspect-ratio:2/3;
- object-fit:cover;border-radius:11px;border:2px solid var(--line)
+ width:112px;flex-shrink:0;aspect-ratio:2/3;object-fit:cover;
+ border-radius:11px;border:2px solid var(--line)
 }
 .detail-copy{padding-top:25px;min-width:0}
 #detailTitle{font-size:20px;margin:5px 0}
 #detailYear{font-size:10px;color:var(--muted)}
 #detailDesc{font-size:12px;color:#bdcbd8;line-height:1.55;margin:15px 0}
 .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.action{
- border:0;border-radius:9px;padding:12px 14px;
- font-size:10px;font-weight:900
-}
+.action{border:0;border-radius:9px;padding:12px 14px;font-size:10px;font-weight:900}
 .action.primary{background:var(--blue);color:white}
 .action.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}
 #detailMeta{display:flex;gap:7px;flex-wrap:wrap}
-.chip{
- padding:6px 8px;border-radius:7px;
- background:var(--panel2);font-size:9px;color:var(--cyan)
-}
+.chip{padding:6px 8px;border-radius:7px;background:var(--panel2);font-size:9px;color:var(--cyan)}
 .player-section{
  margin-top:20px;padding:12px;background:#0c1e2d;
  border:1px solid var(--line);border-radius:14px
@@ -182,27 +146,17 @@ main{max-width:1250px;margin:auto;padding:13px}
  font-size:9px;color:var(--cyan);background:#123b43;
  border:1px solid #246b69;padding:6px 8px;border-radius:20px
 }
-.player-frame{
- width:100%;aspect-ratio:16/9;border:0;
- display:block;background:#000;border-radius:9px
-}
+.player-frame{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000;border-radius:9px}
 #moviePlayerArea,#seriesPlayer{display:none}
-#seasonList,#episodeList{
- display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px
-}
+#seasonList,#episodeList{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px}
 .season-btn,.episode-btn{
- flex-shrink:0;border:1px solid var(--line);
- border-radius:8px;background:var(--panel);
- color:white;padding:11px;font-size:10px
+ flex-shrink:0;border:1px solid var(--line);border-radius:8px;
+ background:var(--panel);color:white;padding:11px;font-size:10px
 }
-.season-btn.active,.episode-btn.active{
- background:var(--blue);border-color:var(--blue)
-}
-
-/* NAVEGACIÓN */
+.season-btn.active,.episode-btn.active{background:var(--blue);border-color:var(--blue)}
 .bottom-nav{
- position:fixed;bottom:0;left:0;right:0;z-index:200;
- height:67px;background:#081827f7;border-top:1px solid var(--line);
+ position:fixed;bottom:0;left:0;right:0;z-index:200;height:67px;
+ background:#081827f7;border-top:1px solid var(--line);
  display:flex;align-items:center;justify-content:space-around;
  padding-bottom:env(safe-area-inset-bottom)
 }
@@ -211,13 +165,9 @@ main{max-width:1250px;margin:auto;padding:13px}
  display:flex;flex-direction:column;align-items:center;gap:4px;
  font-size:9px;font-weight:bold;min-width:65px
 }
-.nav-btn svg{
- width:22px;height:22px;stroke:currentColor;
- fill:none;stroke-width:2
-}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 .nav-btn.active{color:var(--cyan)}
 .nav-btn.active svg{filter:drop-shadow(0 0 5px #42e6d0)}
-
 @media(min-width:650px){
  main{padding:20px}
  .catalog-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
@@ -353,6 +303,9 @@ const BG="https://image.tmdb.org/t/p/w1280";
 const MOVIEDAYS="https://moviedays.lat/api/share.php";
 const PLAYER="https://lincarter208-beep.github.io/Reproductor/player-lin-movies.html";
 
+/* WORKER DE ENLACES COMPARTIDOS */
+const SHARE_WORKER="https://lin-movies-share.lincarter208.workers.dev";
+
 const categories={
  movie:{name:"Películas",type:"movie",params:{sort_by:"popularity.desc"}},
  serie:{name:"Series",type:"tv",params:{sort_by:"popularity.desc"}},
@@ -397,12 +350,17 @@ let searchRequest=0;
 let catalogRequest=0;
 let currentGenre=null;
 
+const ORIGINAL_TITLE="L!N MOVIES | Películas y Series";
+
 function key(item){return item.type+":"+item.id}
+
 function registerItem(item){
  if(item)itemRegistry.set(key(item),item);
  return item;
 }
+
 function safeImage(path){return path?IMG+path:""}
+
 function normalize(x,type){
  return {
   id:Number(x.id),
@@ -416,10 +374,20 @@ function normalize(x,type){
   playUrl:null
  };
 }
+
 function escapeHTML(s){
  return String(s??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
+}
+
+function slugify(text){
+ return String(text||"contenido")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g,"-")
+  .replace(/^-+|-+$/g,"")||"contenido";
 }
 
 async function tmdb(path,params={}){
@@ -487,7 +455,7 @@ async function verifyList(items){
  return output;
 }
 
-/* TARJETAS CON IDENTIFICACIÓN */
+/* TARJETAS */
 function cardHTML(item){
  registerItem(item);
  return `
@@ -500,13 +468,13 @@ function cardHTML(item){
  </article>`;
 }
 
-/* EVENTOS DE TARJETAS: UN SOLO SISTEMA PARA TODAS */
 document.addEventListener("click",event=>{
  const card=event.target.closest(".card[data-item-key]");
  if(!card)return;
  const item=itemRegistry.get(card.dataset.itemKey);
  if(item)openDetail(item.id,item.type);
 });
+
 document.addEventListener("keydown",event=>{
  if(event.key!=="Enter"&&event.key!==" ")return;
  const card=event.target.closest(".card[data-item-key]");
@@ -617,20 +585,17 @@ $("genresGrid").addEventListener("click",event=>{
 async function openGenre(id){
  const genre=genres.find(g=>String(g.id)===String(id));
  if(!genre)return;
-
  currentCategory="movie";
  currentGenre=String(id);
  currentPage=1;
  currentItems=[];
  const request=++catalogRequest;
-
  $("catalogHeading").textContent=genre.icon+" "+genre.name;
  $("catalogGrid").innerHTML="";
  $("catalogCount").textContent="";
  $("catalogStatus").textContent="Buscando películas de "+genre.name+"...";
  $("loadMore").disabled=true;
  showScreen("catalog");
-
  try{
   const items=await getCategoryItems("movie",1,String(id));
   if(request!==catalogRequest)return;
@@ -653,14 +618,12 @@ async function openCategory(id){
  currentPage=1;
  currentItems=[];
  const request=++catalogRequest;
-
  $("catalogHeading").textContent=categories[id].name;
  $("catalogGrid").innerHTML="";
  $("catalogCount").textContent="";
  $("catalogStatus").textContent="Cargando catálogo...";
  $("loadMore").disabled=true;
  showScreen("catalog");
-
  try{
   const items=await getCategoryItems(id,1);
   if(request!==catalogRequest)return;
@@ -688,13 +651,11 @@ async function loadMore(){
  button.disabled=true;
  button.textContent="CARGANDO...";
  $("catalogStatus").textContent="Buscando más contenido...";
-
  try{
   const next=currentPage+1;
   const items=await getCategoryItems(currentCategory,next,currentGenre);
   const known=new Set(currentItems.map(key));
   const fresh=items.filter(x=>!known.has(key(x)));
-
   if(!fresh.length){
    $("catalogStatus").textContent="No se encontraron más títulos disponibles.";
   }else{
@@ -710,11 +671,11 @@ async function loadMore(){
  button.textContent="＋ CARGAR MÁS CONTENIDO";
 }
 
-/* FICHA: BUSCA EN EL REGISTRO ÚNICO */
+/* FICHA */
 async function openDetail(id,type){
  const item=itemRegistry.get(type+":"+Number(id));
  if(!item){
-  $("searchStatus").textContent="No se pudo recuperar la ficha. Intenta buscar nuevamente.";
+  $("searchStatus").textContent="No se pudo recuperar la ficha.";
   return;
  }
 
@@ -730,6 +691,8 @@ async function openDetail(id,type){
  $("detailDesc").textContent=item.overview||"Sin descripción disponible.";
  $("detailMeta").innerHTML=`<span class="chip">★ ${item.rating.toFixed(1)}</span>`;
 
+ document.title=item.title+" | L!N MOVIES";
+
  $("moviePlayerArea").style.display="none";
  $("movieFrame").src="about:blank";
  $("seriesArea").classList.toggle("hidden",type!=="serie");
@@ -742,15 +705,69 @@ async function openDetail(id,type){
   $("playButton").style.display="none";
   loadSeasons(item);
  }
- window.scrollTo({top:0,behavior:"smooth"});
+ $("detail").scrollTop=0;
+}
+
+/* ABRIR PELÍCULA O SERIE DESDE EL ENLACE DEL WORKER */
+async function openSharedContent(){
+ const params=new URLSearchParams(window.location.search);
+ const shared=params.get("ver");
+ if(!shared)return;
+
+ const match=shared.match(/^(movie|serie):(\d+)$/);
+ if(!match){
+  console.warn("El enlace compartido no tiene un formato válido:",shared);
+  return;
+ }
+
+ const type=match[1];
+ const id=Number(match[2]);
+
+ // Evitar abrir una ficha duplicada
+ const requestId=type+":"+id;
+ if(window.__linOpeningShared===requestId)return;
+ window.__linOpeningShared=requestId;
+
+ try{
+  $("detailTitle").textContent="Cargando contenido...";
+  $("detail").style.display="block";
+  $("detailDesc").textContent="Estamos buscando la información de esta película o serie.";
+  $("detailPoster").src="";
+  $("detailBackdrop").src="";
+
+  const endpoint=type==="movie"?"/movie/"+id:"/tv/"+id;
+  const data=await tmdb(endpoint);
+
+  if(!data||!data.id)throw Error("No se encontró el contenido.");
+
+  // No exigimos que MovieDays confirme disponibilidad para mostrar la ficha.
+  // Así se abre aunque todavía no se haya verificado su reproducción.
+  const item=registerItem(normalize(data,type));
+
+  // Guardar la ficha en el catálogo actual para futuras búsquedas internas.
+  currentItems=[item,...currentItems.filter(x=>key(x)!==key(item))];
+
+  // Abrir la ficha recuperada desde TMDB.
+  await openDetail(item.id,item.type);
+
+ }catch(error){
+  console.error("Error al abrir el contenido compartido:",error);
+  $("detail").style.display="none";
+  document.body.style.overflow="";
+  alert("No pudimos cargar esta película o serie. Comprueba tu conexión e inténtalo nuevamente.");
+ }finally{
+  window.__linOpeningShared=null;
+ }
 }
 
 function closeDetail(){
  $("detail").style.display="none";
  document.body.style.overflow="";
+ document.title=ORIGINAL_TITLE;
  stopPlayers();
 }
 
+/* PELÍCULAS */
 async function playMovie(item){
  const button=$("playButton");
  button.disabled=true;
@@ -780,6 +797,8 @@ async function loadSeasons(item){
   if(first){
    const btn=$("seasonList").querySelector(`[data-season="${first.season_number}"]`);
    await selectSeason(first.season_number,btn);
+  }else{
+   $("seasonList").textContent="No hay temporadas disponibles.";
   }
  }catch(e){$("seasonList").textContent="No se pudieron cargar las temporadas."}
 }
@@ -796,7 +815,6 @@ async function selectSeason(number,button){
  $("episodeList").innerHTML="Cargando capítulos...";
  $("seriesPlayer").style.display="none";
  $("seriesFrame").src="about:blank";
-
  try{
   const data=await tmdb("/tv/"+currentItem.id+"/season/"+number);
   const episodes=(data.episodes||[]).filter(e=>Number(e.episode_number)>0);
@@ -817,7 +835,6 @@ async function playEpisode(number,button){
  $("seriesPlayer").style.display="block";
  $("seriesFrame").src="about:blank";
  $("seriesPlayerTitle").textContent=currentItem.title+" · T"+currentSeason+" E"+number;
-
  try{
   const url=await movieDays(currentItem,currentSeason,number);
   if(!url)throw Error("Capítulo no disponible.");
@@ -852,23 +869,18 @@ async function searchContent(q){
  const req=++searchRequest;
  $("searchStatus").textContent="Buscando contenido...";
  $("searchResults").innerHTML="";
-
  try{
   const [m,s]=await Promise.all([
    tmdb("/search/movie",{query:q}),
    tmdb("/search/tv",{query:q})
   ]);
   if(req!==searchRequest)return;
-
   const raw=[
    ...(m.results||[]).map(x=>normalize(x,"movie")),
    ...(s.results||[]).map(x=>normalize(x,"tv"))
   ].filter(x=>x.poster).slice(0,24);
-
   const results=await verifyList(raw);
   if(req!==searchRequest)return;
-
-  /* Todos los resultados quedan registrados antes de dibujarlos */
   results.forEach(registerItem);
   $("searchResults").innerHTML=results.length?
    results.map(cardHTML).join(""):
@@ -879,29 +891,44 @@ async function searchContent(q){
  }
 }
 
-/* COMPARTIR */
+/* COMPARTIR MEDIANTE CLOUDFLARE WORKER */
 async function shareCurrent(){
  if(!currentItem)return;
- const url=new URL(location.href);
- url.searchParams.set("ver",currentItem.type+":"+currentItem.id);
+
+ const type=currentItem.type==="movie"?"movie":"serie";
+ const slug=slugify(currentItem.title);
+ const url=SHARE_WORKER+"/s/"+type+"/"+currentItem.id+"/"+slug;
+
  const data={
   title:currentItem.title+" | L!N MOVIES",
   text:"Mira "+currentItem.title+" en L!N MOVIES.",
-  url:url.toString()
+  url:url
  };
+
  if(navigator.share){
-  try{await navigator.share(data)}catch(e){}
+  try{
+   await navigator.share(data);
+  }catch(e){
+   if(e.name!=="AbortError")console.error("No se pudo compartir:",e);
+  }
  }else{
   try{
-   await navigator.clipboard.writeText(url.toString());
-   alert("Enlace copiado.");
-  }catch(e){prompt("Copia este enlace:",url.toString())}
+   await navigator.clipboard.writeText(url);
+   alert("Enlace de L!N MOVIES copiado.");
+  }catch(e){
+   prompt("Copia este enlace:",url);
+  }
  }
 }
 
-/* INICIO */
+/* INICIO DE LA APLICACIÓN */
 renderGenres();
 loadHome();
+
+// Revisar si la página fue abierta desde un enlace compartido.
+// Se ejecuta independientemente de la carga del catálogo.
+openSharedContent();
+
 </script>
 </body>
 </html>
