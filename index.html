@@ -1115,31 +1115,33 @@ async function linRestoreMemory() {
         break;
 
       case "detail": {
-        // Recuperar la ficha directamente desde TMDB
-        const type = memory.itemType;
-        const id = Number(memory.itemId);
+  // Primero cargar el contenido de Inicio
+  showScreen("home");
+  await loadHome();
 
-        if ((type !== "movie" && type !== "serie") || !id) {
-          showScreen("home");
-          await loadHome();
-          break;
-        }
+  // Después recuperar la ficha
+  const type = memory.itemType;
+  const id = Number(memory.itemId);
 
-        const endpoint = type === "movie"
-          ? "/movie/" + id
-          : "/tv/" + id;
+  if ((type !== "movie" && type !== "serie") || !id) {
+    break;
+  }
 
-        const data = await tmdb(endpoint);
+  const endpoint = type === "movie"
+    ? "/movie/" + id
+    : "/tv/" + id;
 
-        if (!data || !data.id) {
-          throw Error("No se encontró la ficha.");
-        }
+  const data = await tmdb(endpoint);
 
-        const item = registerItem(normalize(data, type));
+  if (!data || !data.id) {
+    throw Error("No se encontró la ficha.");
+  }
 
-        await openDetail(item.id, item.type);
-        break;
-      }
+  const item = registerItem(normalize(data, type));
+
+  await openDetail(item.id, item.type);
+  break;
+}
 
       default:
         showScreen("home");
