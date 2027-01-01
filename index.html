@@ -352,26 +352,29 @@ main{max-width:1250px;margin:auto;padding:13px}
 const $ = id => document.getElementById(id);
 
 function mountAd(containerId, zoneId) {
-    const container = $(containerId);
+    const container = document.getElementById(containerId);
+    if (!container || container.dataset.loaded === "true") return;
 
-    if (!container) return;
-    if (container.dataset.loaded === "true") return;
+    function showAd() {
+        if (!window.aclib || typeof window.aclib.runBanner !== "function") {
+            return false;
+        }
 
-    if (!window.aclib || typeof window.aclib.runBanner !== "function") {
-        console.warn("Adcash todavía no está disponible.");
-        return;
+        container.dataset.loaded = "true";
+
+        const script = document.createElement("script");
+        script.type = "text/javascript";
+        script.textContent = `aclib.runBanner({ zoneId: '${zoneId}' });`;
+        container.appendChild(script);
+
+        return true;
     }
 
-    container.dataset.loaded = "true";
+    if (showAd()) return;
 
-    try {
-        window.aclib.runBanner({
-            zoneId: String(zoneId),
-            renderIn: "#" + containerId
-        });
-    } catch (error) {
-        container.dataset.loaded = "false";
-        console.error("Error al cargar Adcash:", error);
+    const library = document.getElementById("aclib");
+    if (library) {
+        library.addEventListener("load", showAd, { once: true });
     }
 }
 
