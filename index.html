@@ -927,8 +927,180 @@ async function shareCurrent(){
 }
 
 /* INICIO DE LA APLICACIÓN */
-renderGenres();
-loadHome();
+/* =====================================
+   L!N MOVIES - MEMORIA DE NAVEGACIÓN
+   Recuerda la última sección visitada
+===================================== */
+
+const LIN_MEMORY_KEY = "lin_movies_navigation_memory";
+
+let linRestoringMemory = false;
+let linScrollTimer = null;
+
+function linGetMemory() {
+  try {
+    return JSON.parse(localStorage.getItem(LIN_MEMORY_KEY)) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function linSaveMemory(data) {
+  if (linRestoringMemory) return;
+
+  const old = linGetMemory();
+
+  localStorage.setItem(
+    LIN_MEMORY_KEY,
+    JSON.stringify({
+      ...old,
+      ...data,
+      updatedAt: Date.now()
+    })
+  );
+}
+
+// Guardar posición de desplazamiento
+window.addEventListener("scroll", () => {
+  if (linRestoringMemory) return;
+
+  clearTimeout(linScrollTimer);
+
+  linScrollTimer = setTimeout(() => {
+    linSaveMemory({
+      scrollY: window.scrollY
+    });
+  }, 250);
+}, { passive: true });
+
+window.addEventListener("pagehide", () => {
+  linSaveMemory({
+    scrollY: window.scrollY
+  });
+});
+
+// Recordar funciones de navegación
+function linRememberFunction(name, type) {
+  const original = window[name];
+
+  if (typeof original !== "function") return;
+
+  window[name] = function (...args) {
+    if (!linRestoringMemory) {
+      const memory = {
+        section: type,
+        args: args,
+        scrollY: 0
+      };
+
+      if (type === "detail") {
+        memory.itemId = args[0];
+        memory.itemType = args[1];
+      }
+
+      if (type === "search") {
+        memory.search = args[0];
+      }
+
+      if (type === "category" || type === "genre") {
+        memory.category = args[0];
+      }
+
+      linSaveMemory(memory);
+    }
+
+    return original.apply(this, args);
+  };
+}
+
+linRememberFunction("loadHome", "home");
+linRememberFunction("openCategory", "category");
+linRememberFunction("openGenre", "genre");
+linRememberFunction("openDetail", "detail");
+linRememberFunction("searchContent", "search");
+
+// Restaurar la última visita
+async function linRestoreMemory() {
+  const memory = linGetMemory();
+  const params = new URLSearchParams(location.search);
+
+  const shared = params.get("ver");
+  const sharedCategory = params.get("categoria");
+
+  // Primero respetar enlaces compartidos
+  if (shared) {
+    const match = shared.match(/^(movie|serie):(\d+)$/);
+
+    if (match) {
+      linRestoringMemory = true;
+      await openDetail(Number(match[2]), match[1]);
+      linRestoringMemory = false;
+      return;
+    }
+  }
+
+  if (sharedCategory && categories[sharedCategory]) {
+    linRestoringMemory = true;
+    await openCategory(sharedCategory);
+    linRestoringMemory = false;
+    return;
+  }
+
+  if (!memory.section) {
+    renderGenres();
+    loadHome();
+    return;
+  }
+
+  linRestoringMemory = true;
+
+  try {
+    switch (memory.section) {
+      case "home":
+        await loadHome();
+        break;
+
+      case "category":
+        await openCategory(memory.category);
+        break;
+
+      case "genre":
+        await openGenre(memory.category);
+        break;
+
+      case "detail":
+        await openDetail(memory.itemId, memory.itemType);
+        break;
+
+      case "search":
+        await searchContent(memory.search);
+        break;
+
+      default:
+        renderGenres();
+        await loadHome();
+    }
+
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: memory.scrollY || 0,
+        behavior: "auto"
+      });
+
+      linRestoringMemory = false;
+    });
+
+  } catch (error) {
+    console.error("Error restaurando L!N MOVIES:", error);
+
+    linRestoringMemory = false;
+    renderGenres();
+    loadHome();
+  }
+}
+
+// Iniciar memoria
+linRestoreMemory();
 
 // Revisar si la página fue abierta desde un enlace compartido.
 // Se ejecuta independientemente de la carga del catálogo.
