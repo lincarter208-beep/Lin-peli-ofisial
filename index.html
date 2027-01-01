@@ -349,32 +349,34 @@ main{max-width:1250px;margin:auto;padding:13px}
    ADCASH - DISPLAY MANUAL
 ========================================== */
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-function mountAd(containerId,zoneId){
- const container=$(containerId);
- if(!container)return;
- if(container.dataset.loaded==="true")return;
+function mountAd(containerId, zoneId) {
+    const container = $(containerId);
 
- if(typeof aclib==="undefined"){
-  console.warn("Adcash no está disponible todavía.");
-  return;
- }
+    if (!container) return;
+    if (container.dataset.loaded === "true") return;
 
- container.dataset.loaded="true";
+    if (!window.aclib || typeof window.aclib.runBanner !== "function") {
+        console.warn("Adcash todavía no está disponible.");
+        return;
+    }
 
- const script=document.createElement("script");
- script.type="text/javascript";
- script.textContent=`
-  aclib.runBanner({
-   zoneId: '${zoneId}'
-  });
- `;
- container.appendChild(script);
+    container.dataset.loaded = "true";
+
+    try {
+        window.aclib.runBanner({
+            zoneId: String(zoneId),
+            renderIn: "#" + containerId
+        });
+    } catch (error) {
+        container.dataset.loaded = "false";
+        console.error("Error al cargar Adcash:", error);
+    }
 }
 
 /* LEADERBOARD SUPERIOR */
-mountAd("adLeaderboard","12616834");
+mountAd("adLeaderboard", "12616834");
 
 /* ==========================================
    CONFIGURACIÓN
