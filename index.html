@@ -102,6 +102,39 @@ main{max-width:1250px;margin:auto;padding:13px}
 .genre-card .genre-icon{font-size:25px}
 .genre-card:active{transform:scale(.97);border-color:var(--cyan)}
 
+/* PUBLICIDAD ADCASH */
+.ad-slot{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ width:100%;
+ margin:20px auto;
+ text-align:center;
+ overflow:hidden;
+}
+.ad-label{
+ display:block;
+ margin-bottom:6px;
+ color:var(--muted);
+ font-size:9px;
+ letter-spacing:1.5px;
+ font-weight:bold;
+}
+#adLeaderboard{
+ width:100%;
+ max-width:778px;
+ min-height:90px;
+}
+#adRectangle{
+ width:100%;
+ max-width:300px;
+ min-height:250px;
+}
+.ad-slot iframe{
+ max-width:100%;
+}
+
 /* FICHA */
 #detail{
  display:none;position:fixed;inset:0;z-index:300;
@@ -178,21 +211,14 @@ main{max-width:1250px;margin:auto;padding:13px}
 }
 </style>
 
-<!-- ICONO L!N MOVIES -->
 <link rel="icon" type="image/png" href="./favicon.png?v=2">
 <link rel="apple-touch-icon" href="./favicon.png?v=2">
 
- <script type="text/javascript">
-(function(d,z,s){
-s.src='https://acscdn.com/script/aclib.js';
-s.async=true;
-s.onload=function(){
-  aclib.runAutoTag({
-    zoneId: 'ddrcahozna'
-  });
-};
-d.head.appendChild(s);
-})(document,0,document.createElement('script'));
+<!-- ADCASH DISPLAY: BIBLIOTECA ÚNICA -->
+<script
+ id="aclib"
+ type="text/javascript"
+ src="https://acscdn.com/script/aclib.js">
 </script>
 </head>
 
@@ -215,6 +241,13 @@ d.head.appendChild(s);
    <button onclick="openBanner()">▶ VER DETALLES</button>
   </div>
  </div>
+
+ <!-- ADCASH LEADERBOARD -->
+ <div class="ad-slot">
+  <span class="ad-label">PUBLICIDAD</span>
+  <div id="adLeaderboard"></div>
+ </div>
+
  <div id="homeSections"></div>
 </section>
 
@@ -312,6 +345,41 @@ d.head.appendChild(s);
 <script>
 "use strict";
 
+/* ==========================================
+   ADCASH - DISPLAY MANUAL
+========================================== */
+
+const $=id=>document.getElementById(id);
+
+function mountAd(containerId,zoneId){
+ const container=$(containerId);
+ if(!container)return;
+ if(container.dataset.loaded==="true")return;
+
+ if(typeof aclib==="undefined"){
+  console.warn("Adcash no está disponible todavía.");
+  return;
+ }
+
+ container.dataset.loaded="true";
+
+ const script=document.createElement("script");
+ script.type="text/javascript";
+ script.textContent=`
+  aclib.runBanner({
+   zoneId: '${zoneId}'
+  });
+ `;
+ container.appendChild(script);
+}
+
+/* LEADERBOARD SUPERIOR */
+mountAd("adLeaderboard","12616834");
+
+/* ==========================================
+   CONFIGURACIÓN
+========================================== */
+
 const TMDB_KEY="686e8f50b2135e3c32f670ec018df888";
 const MOVIEDAYS_KEY="md_live_0b6ea1db1d5c6a2eae7243a29e5be792";
 const TMDB="https://api.themoviedb.org/3";
@@ -349,7 +417,6 @@ const genres=[
  {id:10402,name:"Música",icon:"🎵"}
 ];
 
-const $=id=>document.getElementById(id);
 const itemRegistry=new Map();
 const cache={};
 
@@ -535,6 +602,18 @@ async function loadHome(){
    </div>`;
   holder.appendChild(section);
 
+  /* RECTÁNGULO ADCASH DESPUÉS DE PELÍCULAS */
+  if(id==="movie"){
+   const ad=document.createElement("div");
+   ad.className="ad-slot";
+   ad.innerHTML=`
+    <span class="ad-label">PUBLICIDAD</span>
+    <div id="adRectangle"></div>
+   `;
+   holder.appendChild(ad);
+   mountAd("adRectangle","12616826");
+  }
+
   try{
    const items=await getCategoryItems(id,1);
    cache[id]={items,page:1};
@@ -573,6 +652,7 @@ function setBanner(items){
 function showBanner(){
  if(!bannerItems.length)return;
  bannerItem=bannerItems[bannerIndex%bannerItems.length];
+ window.currentBannerItem=bannerItem;
  $("bannerTitle").textContent=bannerItem.title;
  $("bannerImage").src=bannerItem.backdrop?BG+bannerItem.backdrop:safeImage(bannerItem.poster);
 }
@@ -630,6 +710,7 @@ async function openGenre(id){
 
 /* CATÁLOGOS */
 async function openCategory(id){
+ if(!categories[id])return;
  currentCategory=id;
  currentGenre=null;
  currentPage=1;
@@ -740,7 +821,6 @@ async function openSharedContent(){
  const type=match[1];
  const id=Number(match[2]);
 
- // Evitar abrir una ficha duplicada
  const requestId=type+":"+id;
  if(window.__linOpeningShared===requestId)return;
  window.__linOpeningShared=requestId;
@@ -757,14 +837,9 @@ async function openSharedContent(){
 
   if(!data||!data.id)throw Error("No se encontró el contenido.");
 
-  // No exigimos que MovieDays confirme disponibilidad para mostrar la ficha.
-  // Así se abre aunque todavía no se haya verificado su reproducción.
   const item=registerItem(normalize(data,type));
-
-  // Guardar la ficha en el catálogo actual para futuras búsquedas internas.
   currentItems=[item,...currentItems.filter(x=>key(x)!==key(item))];
 
-  // Abrir la ficha recuperada desde TMDB.
   await openDetail(item.id,item.type);
 
  }catch(error){
@@ -775,13 +850,6 @@ async function openSharedContent(){
  }finally{
   window.__linOpeningShared=null;
  }
-}
-
-function closeDetail(){
- $("detail").style.display="none";
- document.body.style.overflow="";
- document.title=ORIGINAL_TITLE;
- stopPlayers();
 }
 
 /* PELÍCULAS */
@@ -938,21 +1006,14 @@ async function shareCurrent(){
  }
 }
 
- 
 /* ==========================================
    L!N MOVIES - MEMORIA LOCAL V3
-   Navegación, fichas, búsqueda y desplazamiento
 ========================================== */
 
 const LIN_MEMORY_KEY = "lin_movies_navigation_memory";
 
 let linRestoringMemory = false;
 let linScrollTimer = null;
-
-
-/* ==========================================
-   LEER MEMORIA
-========================================== */
 
 function linGetMemory(){
   try{
@@ -963,11 +1024,6 @@ function linGetMemory(){
     return {};
   }
 }
-
-
-/* ==========================================
-   GUARDAR MEMORIA
-========================================== */
 
 function linSaveMemory(data = {}){
   if(linRestoringMemory) return;
@@ -990,13 +1046,7 @@ function linSaveMemory(data = {}){
   }
 }
 
-
-/* ==========================================
-   OBTENER APARTADO ANTERIOR
-========================================== */
-
 function linGetPreviousNavigation(){
-
   const memory = linGetMemory();
 
   if(memory.section === "detail"){
@@ -1016,19 +1066,12 @@ function linGetPreviousNavigation(){
   };
 }
 
-
-/* ==========================================
-   GUARDAR DESPLAZAMIENTO
-========================================== */
-
 window.addEventListener("scroll", function(){
-
   if(linRestoringMemory) return;
 
   clearTimeout(linScrollTimer);
 
   linScrollTimer = setTimeout(function(){
-
     const memory = linGetMemory();
 
     if(memory.section === "detail"){
@@ -1040,18 +1083,10 @@ window.addEventListener("scroll", function(){
         scrollY: window.scrollY
       });
     }
-
   }, 250);
-
 }, { passive:true });
 
-
-/* ==========================================
-   GUARDAR AL SALIR O RECARGAR
-========================================== */
-
 window.addEventListener("pagehide", function(){
-
   const memory = linGetMemory();
 
   if(memory.section === "detail"){
@@ -1063,29 +1098,18 @@ window.addEventListener("pagehide", function(){
       scrollY: window.scrollY
     });
   }
-
 });
 
-
-/* ==========================================
-   DETECTAR NAVEGACIÓN
-========================================== */
-
+/* DETECTAR NAVEGACIÓN */
 document.addEventListener("click", function(event){
-
   if(linRestoringMemory) return;
 
   const target = event.target;
-
   if(!target || !target.closest) return;
-
-
-  /* BOTONES DE NAVEGACIÓN */
 
   const nav = target.closest(".nav-btn");
 
   if(nav && nav.dataset.screen){
-
     linSaveMemory({
       section: nav.dataset.screen,
       category: null,
@@ -1094,19 +1118,14 @@ document.addEventListener("click", function(event){
       itemId: null,
       itemType: null
     });
-
     return;
   }
-
-
-  /* BUSCADOR DEL ENCABEZADO */
 
   const searchButton = target.closest(
     'button[onclick*="showScreen(\'search\')"]'
   );
 
   if(searchButton){
-
     linSaveMemory({
       section: "search",
       search: "",
@@ -1114,19 +1133,12 @@ document.addEventListener("click", function(event){
       itemId: null,
       itemType: null
     });
-
     return;
   }
-
-
-  /* CATEGORÍAS */
 
   const categoryButton = target.closest("[data-category]");
 
   if(categoryButton){
-
-    const previous = linGetMemory();
-
     linSaveMemory({
       section: "category",
       category: categoryButton.dataset.category,
@@ -1135,17 +1147,12 @@ document.addEventListener("click", function(event){
       itemId: null,
       itemType: null
     });
-
     return;
   }
-
-
-  /* GÉNEROS */
 
   const genreButton = target.closest("[data-genre]");
 
   if(genreButton){
-
     linSaveMemory({
       section: "genre",
       category: genreButton.dataset.genre,
@@ -1154,82 +1161,55 @@ document.addEventListener("click", function(event){
       itemId: null,
       itemType: null
     });
-
     return;
   }
-
-
-  /* FICHAS DE PELÍCULAS Y SERIES */
 
   const card = target.closest(".card[data-item-key]");
 
   if(card){
-
     const item = itemRegistry.get(card.dataset.itemKey);
 
     if(item){
-
       const previous = linGetPreviousNavigation();
 
       linSaveMemory({
         section: "detail",
-
         itemId: item.id,
         itemType: item.type,
-
         previousSection: previous.section,
         previousCategory: previous.category,
         previousSearch: previous.search,
         previousScrollY: window.scrollY
       });
-
     }
-
     return;
   }
-
-
-  /* CONTENIDO DESTACADO */
 
   const bannerButton = target.closest("#banner button");
 
   if(bannerButton){
-
     const previous = linGetPreviousNavigation();
-
     const item = window.currentBannerItem;
 
     if(item && item.id && item.type){
-
       linSaveMemory({
         section: "detail",
-
         itemId: item.id,
         itemType: item.type,
-
         previousSection: previous.section,
         previousCategory: previous.category,
         previousSearch: previous.search,
         previousScrollY: window.scrollY
       });
-
     }
-
   }
-
 }, true);
 
-
-/* ==========================================
-   RECORDAR LO ESCRITO EN EL BUSCADOR
-========================================== */
-
+/* RECORDAR LO ESCRITO EN EL BUSCADOR */
 const linSearchInput = document.getElementById("searchInput");
 
 if(linSearchInput){
-
   linSearchInput.addEventListener("input", function(){
-
     linSaveMemory({
       section: "search",
       search: this.value,
@@ -1237,18 +1217,11 @@ if(linSearchInput){
       itemId: null,
       itemType: null
     });
-
   });
-
 }
 
-
-/* ==========================================
-   CERRAR FICHA Y VOLVER AL APARTADO ANTERIOR
-========================================== */
-
+/* CERRAR FICHA Y VOLVER AL APARTADO ANTERIOR */
 async function closeDetail(){
-
   const memory = linGetMemory();
 
   const previousSection = memory.previousSection || "home";
@@ -1256,211 +1229,120 @@ async function closeDetail(){
   const previousSearch = memory.previousSearch || "";
   const previousScrollY = Number(memory.previousScrollY) || 0;
 
-
-  /* CERRAR FICHA */
-
   $("detail").style.display = "none";
-
   document.body.style.overflow = "";
   document.title = ORIGINAL_TITLE;
-
   stopPlayers();
 
-
-  /* CAMBIAR LA MEMORIA PARA NO VOLVER A ABRIR LA FICHA */
-
   linSaveMemory({
-
     section: previousSection,
-
     category: previousCategory,
-
     search: previousSearch,
-
     scrollY: previousScrollY,
-
     itemId: null,
     itemType: null,
-
     previousSection: null,
     previousCategory: null,
     previousSearch: "",
     previousScrollY: 0
-
   });
 
-
-  /* VOLVER AL APARTADO ANTERIOR */
-
   try{
-
     if(previousSection === "category" && previousCategory){
-
       await openCategory(previousCategory);
-
     }else if(previousSection === "genre" && previousCategory){
-
       await openGenre(previousCategory);
-
     }else if(previousSection === "search"){
-
       showScreen("search");
-
       if($("searchInput")){
         $("searchInput").value = previousSearch;
       }
-
       if(previousSearch){
         await searchContent(previousSearch);
       }
-
     }else if(previousSection === "genres"){
-
       showScreen("genres");
       renderGenres();
-
     }else{
-
       showScreen("home");
       await loadHome();
-
     }
-
   }catch(error){
-
     console.warn("Error restaurando apartado:", error);
-
     showScreen("home");
     await loadHome();
-
   }
 
-
-  /* RECUPERAR POSICIÓN */
-
   setTimeout(function(){
-
     window.scrollTo({
       top: previousScrollY,
       behavior: "auto"
     });
-
   }, 350);
-
 }
 
-
-/* ==========================================
-   RESTAURAR APARTADO ANTERIOR
-========================================== */
-
+/* RESTAURAR APARTADO ANTERIOR */
 async function linRestorePreviousSection(memory){
-
   const section = memory.previousSection || "home";
   const category = memory.previousCategory || null;
   const search = memory.previousSearch || "";
 
   if(section === "category" && category){
-
     await openCategory(category);
-
   }else if(section === "genre" && category){
-
     await openGenre(category);
-
   }else if(section === "search"){
-
     showScreen("search");
-
     if($("searchInput")){
       $("searchInput").value = search;
     }
-
     if(search){
       await searchContent(search);
     }
-
   }else if(section === "genres"){
-
     showScreen("genres");
     renderGenres();
-
   }else{
-
     showScreen("home");
     await loadHome();
-
   }
-
 }
 
-
-/* ==========================================
-   RESTAURAR MEMORIA AL ENTRAR
-========================================== */
-
+/* RESTAURAR MEMORIA AL ENTRAR */
 async function linRestoreMemory(){
-
   linRestoringMemory = true;
 
   try{
-
     const memory = linGetMemory();
-
-
-    /* ENLACE COMPARTIDO */
-
     const params = new URLSearchParams(window.location.search);
 
+    /* ENLACE COMPARTIDO */
     if(params.has("ver")){
-
       await openSharedContent();
-
       return;
-
     }
-
 
     /* ENLACE DE CATEGORÍA */
-
     if(params.has("categoria")){
-
       await openCategory(params.get("categoria"));
-
       return;
-
     }
 
-
     /* RESTAURAR ÚLTIMA FICHA */
-
     if(
       memory.section === "detail" &&
       memory.itemId &&
       memory.itemType
     ){
-
-      /* Primero cargar el apartado que estaba detrás de la ficha */
-
       await linRestorePreviousSection(memory);
-
-
-      /* Recuperar los datos de la película o serie */
 
       const itemType = memory.itemType;
       const itemId = Number(memory.itemId);
 
-      const tmdbKey =
-        typeof TMDB_KEY !== "undefined" ? TMDB_KEY : "";
-
-      if(!tmdbKey){
-        throw new Error("No se encontró la clave TMDB.");
-      }
-
       const response = await fetch(
         "https://api.themoviedb.org/3/" +
         itemType + "/" + itemId +
-        "?api_key=" + encodeURIComponent(tmdbKey) +
+        "?api_key=" + encodeURIComponent(TMDB_KEY) +
         "&language=es-ES"
       );
 
@@ -1470,49 +1352,32 @@ async function linRestoreMemory(){
 
       const data = await response.json();
 
-      const item = normalizeTMDB(data, itemType);
+      /* CORREGIDO: usar normalize, que es la función definida arriba */
+      const item = normalize(data, itemType);
 
       registerItem(item);
-
       await openDetail(item.id, item.type);
-
       return;
-
     }
-
 
     /* RESTAURAR INICIO */
-
     if(memory.section === "home"){
-
       showScreen("home");
       await loadHome();
-
     }
-
 
     /* RESTAURAR CATEGORÍA */
-
     else if(memory.section === "category" && memory.category){
-
       await openCategory(memory.category);
-
     }
-
 
     /* RESTAURAR GÉNERO */
-
     else if(memory.section === "genre" && memory.category){
-
       await openGenre(memory.category);
-
     }
 
-
     /* RESTAURAR BUSCADOR */
-
     else if(memory.section === "search"){
-
       showScreen("search");
 
       if($("searchInput")){
@@ -1522,62 +1387,37 @@ async function linRestoreMemory(){
       if(memory.search){
         await searchContent(memory.search);
       }
-
     }
-
 
     /* RESTAURAR APARTADO DE GÉNEROS */
-
     else if(memory.section === "genres"){
-
       showScreen("genres");
       renderGenres();
-
     }
-
 
     /* POR DEFECTO: INICIO */
-
     else{
-
       showScreen("home");
       await loadHome();
-
     }
 
-
-    /* RECUPERAR DESPLAZAMIENTO */
-
     setTimeout(function(){
-
       window.scrollTo({
         top: Number(memory.scrollY) || 0,
         behavior: "auto"
       });
-
     }, 400);
 
-
   }catch(error){
-
     console.error("Error restaurando memoria L!N MOVIES:", error);
-
     showScreen("home");
     await loadHome();
-
   }finally{
-
     linRestoringMemory = false;
-
   }
-
 }
 
-
-/* ==========================================
-   INICIAR MEMORIA
-========================================== */
-
+/* INICIAR MEMORIA */
 linRestoreMemory();
 
 </script>
